@@ -1,3 +1,4 @@
+import { assertMemoryBackendReady } from "../../../../lib/sonica-cutover";
 export const runtime="nodejs";
 const PAYPAL_BASE="https://api-m.paypal.com";
 
@@ -11,6 +12,7 @@ async function accessToken(){
 }
 export async function POST(request){
  try{
+  await assertMemoryBackendReady();
   const {email}=await request.json();
   if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({error:"A valid email is required."},{status:400});
   const token=await accessToken();

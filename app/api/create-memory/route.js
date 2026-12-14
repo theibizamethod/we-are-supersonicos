@@ -1,6 +1,6 @@
 export const runtime="nodejs";
 const PAYPAL_BASE="https://api-m.paypal.com";
-const SUPABASE_URL="https://yiflmsubkrlwhweenvca.supabase.co";
+import { assertMemoryBackendReady, memoryHeaders, MEMORY_ENDPOINT } from "../../../lib/sonica-cutover";
 const MAILERLITE_GROUP_ID="200657218546173573";
 
 async function paypalToken(){
@@ -20,12 +20,12 @@ async function verifyPayment(orderId,captureId){
 }
 export async function POST(request){
  try{
+  await assertMemoryBackendReady();
   const form=await request.formData();
   const orderId=String(form.get("paypal_order_id")||"").trim(),captureId=String(form.get("paypal_capture_id")||"").trim();
   if(!orderId||!captureId)return Response.json({error:"Confirmed payment is required."},{status:402});
   await verifyPayment(orderId,captureId);
-  const key=process.env.SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"sb_publishable_dhZvmnCkAjySaNgKeQESng_pSjLhE91";
-  const r=await fetch(SUPABASE_URL+"/functions/v1/create-memory",{method:"POST",headers:{Authorization:"Bearer "+key,apikey:key},body:form,cache:"no-store"});
+  const r=await fetch(MEMORY_ENDPOINT,{method:"POST",headers:memoryHeaders(),body:form,cache:"no-store"});
   const d=await r.json();
   if(r.ok&&d?.memory&&process.env.MAILERLITE_API_TOKEN){
    const email=String(form.get("email")||"").trim();

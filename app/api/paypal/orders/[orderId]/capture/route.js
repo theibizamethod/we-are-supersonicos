@@ -1,3 +1,4 @@
+import { assertMemoryBackendReady } from "../../../../../../lib/sonica-cutover";
 export const runtime="nodejs";
 const PAYPAL_BASE="https://api-m.paypal.com";
 async function accessToken(){
@@ -10,6 +11,7 @@ async function accessToken(){
 }
 export async function POST(request,{params}){
  try{
+  await assertMemoryBackendReady();
   const {orderId}=await params; if(!orderId) return Response.json({error:"Missing PayPal order."},{status:400});
   const token=await accessToken();
   const r=await fetch(PAYPAL_BASE+"/v2/checkout/orders/"+encodeURIComponent(orderId)+"/capture",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json","PayPal-Request-Id":"capture-"+orderId},cache:"no-store"});
