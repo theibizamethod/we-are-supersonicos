@@ -12,7 +12,7 @@ async function accessToken(){
 }
 export async function POST(request){
  try{
-  await assertMemoryBackendReady();
+  await assertMemoryBackendReady(request);
   const {email}=await request.json();
   if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({error:"A valid email is required."},{status:400});
   const token=await accessToken();

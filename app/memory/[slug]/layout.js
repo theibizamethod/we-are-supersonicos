@@ -12,7 +12,7 @@ export async function generateMetadata({params}){
  const num=String(memory.memory_number).padStart(6,"0");
  const title="MEMORY #"+num+" · "+memory.participant_name+" · WE ARE SUPERSONICOS";
  const description="I WAS HERE. "+memory.participant_name+" · Ibiza · "+memory.memory_year+". One million memories. One image of Ibiza.";
- const image=SUPABASE_URL+"/storage/v1/object/public/supersonicos-public/"+memory.image_path;
+ const image="https://supersonicos.ibizasonica.com/api/memory-image/"+memory.image_path;
  const url="https://supersonicos.ibizasonica.com/memory/"+slug;
  return {
   title,description,

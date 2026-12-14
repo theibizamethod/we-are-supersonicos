@@ -110,7 +110,7 @@ export default function Home(){
   let cancelled=false;
   fetch(SUPABASE_URL+"/rest/v1/memories?select=memory_number,public_slug,participant_name,memory_year,position_x,position_y,image_path&publish_status=eq.published&order=memory_number.asc",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}})
    .then(r=>r.ok?r.json():Promise.reject(new Error("Unable to load memories")))
-   .then(rows=>{if(!cancelled)setMemories(rows.map(m=>({x:m.position_x,y:m.position_y,num:formatMemoryNumber(Number(m.memory_number)),name:m.participant_name,year:m.memory_year,photo:SUPABASE_URL+"/storage/v1/object/public/supersonicos-public/"+m.image_path,slug:m.public_slug})))})
+   .then(rows=>{if(!cancelled)setMemories(rows.map(m=>({x:m.position_x,y:m.position_y,num:formatMemoryNumber(Number(m.memory_number)),name:m.participant_name,year:m.memory_year,photo:"/api/memory-image/"+m.image_path,slug:m.public_slug})))})
    .catch(()=>{});
   return()=>{cancelled=true};
  },[]);

@@ -14,18 +14,18 @@ async function verifyPayment(orderId,captureId){
  const token=await paypalToken();
  const r=await fetch(PAYPAL_BASE+"/v2/checkout/orders/"+encodeURIComponent(orderId),{headers:{Authorization:"Bearer "+token},cache:"no-store"});
  const d=await r.json();if(!r.ok)throw new Error("Unable to verify PayPal payment.");
- const cap=d.purchase_units?.flatMap(u=>u.payments?.captures||[]).find(c=>c.id===captureId);
+ const cap=d.purchase_units?.filter(u=>u.reference_id==="supersonicos-memory").flatMap(u=>u.payments?.captures||[]).find(c=>c.id===captureId);
  if(d.status!=="COMPLETED"||!cap||cap.status!=="COMPLETED"||cap.amount?.currency_code!=="EUR"||cap.amount?.value!=="1.00")throw new Error("Confirmed €1 PayPal payment is required.");
  return true;
 }
 export async function POST(request){
  try{
-  await assertMemoryBackendReady();
+  await assertMemoryBackendReady(request);
   const form=await request.formData();
   const orderId=String(form.get("paypal_order_id")||"").trim(),captureId=String(form.get("paypal_capture_id")||"").trim();
   if(!orderId||!captureId)return Response.json({error:"Confirmed payment is required."},{status:402});
   await verifyPayment(orderId,captureId);
-  const r=await fetch(MEMORY_ENDPOINT,{method:"POST",headers:memoryHeaders(),body:form,cache:"no-store"});
+  const r=await fetch(MEMORY_ENDPOINT,{method:"POST",headers:memoryHeaders(request),body:form,cache:"no-store"});
   const d=await r.json();
   if(r.ok&&d?.memory&&process.env.MAILERLITE_API_TOKEN){
    const email=String(form.get("email")||"").trim();
